@@ -11,7 +11,7 @@ import "./Interview.css";
 import Sidebar from "../component/Sidebar";
 
 function Interview() {
-
+    const [generating, setGenerating] = useState(false);
 
     const navigate = useNavigate();
 
@@ -43,14 +43,15 @@ function Interview() {
 
     // =========================
     // Gemini Question Generate
+
     const generateQuestions = async () => {
+
         if (!category) {
-
             alert("Please Select Job Role");
-
             return;
-
         }
+
+        setGenerating(true);
 
         try {
 
@@ -58,31 +59,23 @@ function Interview() {
                 "https://ai-interview-assistant-backend-w0lj.onrender.com/generate-questions",
                 {
                     method: "POST",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
-
                     body: JSON.stringify({
-
                         category,
                         difficulty,
                         experience,
                         questionCount
-
                     })
-
                 }
             );
 
             const data = await response.json();
 
             if (!data.questions) {
-
                 alert(data.error || "Questions Generate nahi hue");
-
                 return;
-
             }
 
             const generatedQuestions = data.questions
@@ -91,9 +84,7 @@ function Interview() {
                 .map(q => q.replace(/^\d+\.\s*/, ""));
 
             setQuestions(generatedQuestions);
-
             setStarted(true);
-
             setProgress(10);
 
         }
@@ -101,12 +92,16 @@ function Interview() {
         catch (error) {
 
             console.log(error);
-
             alert("Server Error");
 
         }
 
+        finally {
+            setGenerating(false);
+        }
+
     };
+
 
     useEffect(() => {
 
@@ -548,12 +543,28 @@ function Interview() {
                                         <option value={20}>20</option>
                                     </select>
 
+
                                     <button
                                         className="start-interview-btn"
                                         onClick={generateQuestions}
+                                        disabled={generating}
                                     >
-                                        🚀 Start Interview
+                                        {generating ? (
+                                            <>
+                                                <span className="interview-spinner"></span>
+                                                Generating Questions...
+                                            </>
+                                        ) : (
+                                            "🚀 Start Interview"
+                                        )}
                                     </button>
+
+                                    {generating && (
+                                        <p className="generating-hint">
+                                            Preparing your interview. Please wait...
+                                        </p>
+                                    )}
+
 
                                 </div>
                             </div>
